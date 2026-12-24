@@ -360,6 +360,46 @@ assert.equal(
 	"youtube.com/@somechannel",
 );
 
+// ── path ────────────────────────────────────────────────────────────────────
+
+assert.deepEqual(urlOf("github.com/owner/repo/issues/7?x=1#y")?.path, [
+	"owner",
+	"repo",
+	"issues",
+	"7",
+]);
+assert.deepEqual(urlOf("https://example.com")?.path, []);
+assert.deepEqual(urlOf("https://example.com/a%20b/100%/")?.path, [
+	"a b",
+	"100%",
+]);
+
+// ── reddit identity ─────────────────────────────────────────────────────────
+
+for (const post of [
+	"https://www.reddit.com/r/aww/comments/1AbC/a_title/?share_id=x",
+	"https://old.reddit.com/r/aww/comments/1abc",
+	"https://www.reddit.com/user/someone/comments/1abc/a_title/",
+	"https://www.reddit.com/comments/1abc/",
+	"https://www.reddit.com/gallery/1abc",
+	"redd.it/1abc",
+])
+	assert.equal(urlOf(post)?.key, "reddit:1abc", post);
+// A comment is not its post, and both of its spellings are one
+for (const comment of [
+	"https://www.reddit.com/r/aww/comments/1abc/a_title/k2x/?context=3",
+	"https://www.reddit.com/r/aww/comments/1abc/comment/k2x/",
+])
+	assert.equal(urlOf(comment)?.key, "reddit:1abc/k2x", comment);
+// …while a community, a share link and a lookalike host name no post
+for (const none of [
+	"https://www.reddit.com/r/comments/",
+	"https://www.reddit.com/r/aww/s/Yr7LqQlKbx",
+	"https://notreddit.com/r/aww/comments/1abc/",
+	"https://i.redd.it/1abc.jpg",
+])
+	assert.equal(urlOf(none)?.id, null, none);
+
 // ── hostOf / hostMatches ────────────────────────────────────────────────────
 
 assert.equal(hostOf("https://www.theverge.com/a/b"), "theverge.com");

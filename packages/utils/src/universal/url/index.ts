@@ -8,7 +8,8 @@
  *     hadScheme         typed https:// vs inferred from a bare domain
  *     href              cleaned absolute URL — fetch, share, display this
  *     host              www-less host
- *     site              recognized service ("youtube") or null
+ *     path              the path's parts, decoded: ["owner", "repo"]
+ *     site              recognized service ("youtube", "reddit") or null
  *     id                the service's native content id, or null
  *     key               canonical identity for caches/dedupe:
  *                       "youtube:dQw4w9WgXcQ" | "theverge.com/2026/story"
@@ -39,7 +40,7 @@
  */
 import { find } from "linkifyjs";
 import { OVERLAY_RULES } from "./overlay.js";
-import { siteFor } from "./sites.js";
+import { pathParts, siteFor } from "./sites.js";
 import { TIDY_RULES, type TrackingProvider } from "./tidy-rules.js";
 
 export { OVERLAY_RULES } from "./overlay.js";
@@ -82,9 +83,11 @@ export interface Url {
 	href: string;
 	/** The www-less host. */
 	host: string;
-	/** The recognized service owning the host ("youtube"), or null. */
+	/** The path's parts, percent-decoded: `/owner/repo/` is `["owner", "repo"]`, `/` is `[]`. */
+	path: string[];
+	/** The recognized service owning the host ("youtube", "reddit"), or null. */
 	site: string | null;
-	/** The service's native content id (a YouTube video id), or null. */
+	/** The service's native content id (a YouTube video, a Reddit `post` or `post/comment`), or null. */
 	id: string | null;
 	/** Canonical identity for caches/dedupe: every spelling of one resource collides. */
 	key: string;
@@ -208,6 +211,7 @@ function resolveUrl(
 		...text,
 		href: u.toString(),
 		host,
+		path: pathParts(u),
 		site: site?.name ?? null,
 		id,
 		key: site && id ? site.key(id) : urlKey(u.toString()),

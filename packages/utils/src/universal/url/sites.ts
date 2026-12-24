@@ -51,7 +51,7 @@ function youtubeIdFromUrl(url: URL): string | null {
 	const host = url.hostname.toLowerCase().replace(/^www\./, "");
 
 	if (host === "youtu.be") {
-		return validYouTubeId(url.pathname.split("/").filter(Boolean)[0]);
+		return validYouTubeId(pathParts(url)[0]);
 	}
 	if (!isYouTubeHost(host)) return null;
 
@@ -60,7 +60,7 @@ function youtubeIdFromUrl(url: URL): string | null {
 	);
 	if (queryId) return queryId;
 
-	const [kind, id] = url.pathname.split("/").filter(Boolean);
+	const [kind, id] = pathParts(url);
 	if (YOUTUBE_PATH_KINDS.has(kind)) {
 		const pathId = validYouTubeId(id);
 		if (pathId) return pathId;
@@ -170,9 +170,49 @@ export function youtubeTimestampUrl(idOrUrl: string, seconds: number): string {
 	}
 }
 
+// ── reddit ──────────────────────────────────────────────────────────────────
+
+const REDDIT_ID = /^[a-z0-9]+$/i;
+
+function isRedditHost(host: string): boolean {
+	return host === "reddit.com" || host.endsWith(".reddit.com");
+}
+
+/**
+ * A post is `1abcde`, a comment under it `1abcde/k2xyz9`: two things a person
+ * can share, so two identities. A share link (`/r/x/s/…`) names neither until
+ * Reddit redirects it, so it has no id.
+ */
+function redditIdFromUrl(url: URL): string | null {
+	const host = url.hostname.toLowerCase().replace(/^www\./, "");
+	const parts = pathParts(url);
+	// The community or person a post stands under says nothing of which post it is.
+	const [kind, post, , comment] =
+		host === "redd.it"
+			? ["comments", parts[0]]
+			: ["r", "u", "user"].includes(parts[0])
+				? parts.slice(2)
+				: parts;
+	if (kind !== "comments" && kind !== "gallery") return null;
+	if (!post || !REDDIT_ID.test(post)) return null;
+	return (
+		comment && REDDIT_ID.test(comment) ? `${post}/${comment}` : post
+	).toLowerCase();
+}
+
+const reddit: SiteAdapter = {
+	name: "reddit",
+	// i.redd.it and v.redd.it serve files, not posts.
+	matches: (host) => host === "redd.it" || isRedditHost(host),
+	id: redditIdFromUrl,
+	canonicalUrl: (id) =>
+		`https://www.reddit.com/comments/${id.replace("/", "/comment/")}/`,
+	key: (id) => `reddit:${id}`,
+};
+
 // ── the registry ────────────────────────────────────────────────────────────
 
-export const SITES: readonly SiteAdapter[] = [youtube];
+export const SITES: readonly SiteAdapter[] = [youtube, reddit];
 
 /** The adapter owning this (lowercased, www-less) host, or null. */
 export function siteFor(host: string): SiteAdapter | null {
@@ -180,6 +220,11 @@ export function siteFor(host: string): SiteAdapter | null {
 }
 
 // ── internals ───────────────────────────────────────────────────────────────
+
+/** @internal The path's parts, empty ones dropped, each percent-decoded where it can be. */
+export function pathParts(url: URL): string[] {
+	return url.pathname.split("/").filter(Boolean).map(safeDecode);
+}
 
 function parseLoose(input: string): URL | null {
 	try {

@@ -328,7 +328,7 @@ are tracking is vendored from
 [@protontech/tidy-url](https://www.npmjs.com/package/@protontech/tidy-url)
 (Proton's maintained fork of DrKain/tidy-url, MIT; refresh with
 `pnpm --filter @adriangalilea/utils update-url-rules`) plus a small tested overlay; per-site content
-identity is an adapter registry (YouTube built in). Global rules only for
+identity is an adapter registry (YouTube and Reddit built in). Global rules only for
 unambiguous trackers (utm_*, fbclid, gclid, …); ambiguous names stay per-host —
 `si` is junk on YouTube/Spotify but `ref` on GitHub names a branch and
 survives.
@@ -341,9 +341,10 @@ import { urlsIn, urlOf, cleanUrl, urlKey, hostOf, hostMatches,
 urlsIn('watch youtu.be/dQw4w9WgXcQ?si=junk and https://a.com/x?utm_source=t')
 // [{ raw: 'youtu.be/dQw4w9WgXcQ?si=junk', start: 6, end: 34, hadScheme: false,
 //    href: 'https://youtu.be/dQw4w9WgXcQ',          // cleaned — fetch/share this
-//    host: 'youtu.be', site: 'youtube', id: 'dQw4w9WgXcQ',
+//    host: 'youtu.be', path: ['dQw4w9WgXcQ'],       // the path's parts, decoded
+//    site: 'youtube', id: 'dQw4w9WgXcQ',
 //    key:  'youtube:dQw4w9WgXcQ' },                  // THE cache/dedupe identity
-//  { …, href: 'https://a.com/x', site: null, id: null, key: 'a.com/x' }]
+//  { …, href: 'https://a.com/x', path: ['x'], site: null, id: null, key: 'a.com/x' }]
 
 // One pasted token → one resolved Url (or null). Punctuation, brackets,
 // emails-are-not-URLs: the scanner's problem, not yours.
@@ -354,6 +355,7 @@ urlOf('example.com/a', { requireScheme: true })       // null (bare domains opt-
 // Recognized sites collapse to their native content id —
 urlKey('https://music.youtube.com/watch?v=dQw4w9WgXcQ&si=x')  // 'youtube:dQw4w9WgXcQ'
 urlKey('https://www.youtube.com/shorts/dQw4w9WgXcQ')          // 'youtube:dQw4w9WgXcQ'
+urlKey('https://old.reddit.com/r/aww/comments/1abc/title/')   // 'reddit:1abc' (a comment: 'reddit:1abc/k2x')
 // — everything else canonicalizes generically:
 urlKey('https://www.theverge.com/2026/story/?utm_source=x#c') // 'theverge.com/2026/story'
 
