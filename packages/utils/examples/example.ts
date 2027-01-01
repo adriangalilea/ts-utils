@@ -40,54 +40,16 @@ await log.span("sync", { repo: "ui" }, async (s) => {
 
 console.log("\n=== Currency Examples ===\n");
 
-// Currency type checking
-console.log('isCrypto("BTC"):', currency.isCrypto("BTC"));
-console.log('isCrypto("XBT"):', currency.isCrypto("XBT")); // Alternative for BTC
-console.log('isCrypto("WBTC"):', currency.isCrypto("WBTC")); // Wrapped BTC
-console.log('isCrypto("USD"):', currency.isCrypto("USD"));
-console.log('isStablecoin("USDT"):', currency.isStablecoin("USDT"));
-console.log('isStablecoin("BTC"):', currency.isStablecoin("BTC"));
-console.log('isFiat("USD"):', currency.isFiat("USD"));
-console.log('isFiat("EUR"):', currency.isFiat("EUR"));
-console.log('isFiat("BTC"):', currency.isFiat("BTC"));
-
 // Currency symbols
 console.log("\nCurrency Symbols:");
-console.log("BTC:", currency.getSymbol("BTC"));
-console.log("ETH:", currency.getSymbol("ETH"));
-console.log("USD:", currency.getSymbol("USD"));
-console.log("EUR:", currency.getSymbol("EUR"));
-console.log("JPY:", currency.getSymbol("JPY"));
-
-// Optimal decimals
-console.log("\nOptimal Decimals:");
-console.log(
-	"0.00001234 BTC:",
-	currency.getOptimalDecimals(0.00001234, "BTC"),
-	"decimals",
-);
-console.log(
-	"1234.56 USD:",
-	currency.getOptimalDecimals(1234.56, "USD"),
-	"decimals",
-);
-console.log(
-	"0.123 ETH:",
-	currency.getOptimalDecimals(0.123, "ETH"),
-	"decimals",
-);
-console.log(
-	"999999 JPY:",
-	currency.getOptimalDecimals(999999, "JPY"),
-	"decimals",
-);
+for (const code of ["USD", "EUR", "JPY", "points"]) {
+	console.log(code, currency.getSymbol(code), currency.money(1234.56, code));
+}
 
 // Format examples
 console.log("\nFormat Examples:");
 console.log("USD:", currency.usd(1234.56));
-console.log("BTC:", currency.btc(0.00001234));
-console.log("ETH:", currency.eth(0.123));
-console.log("Money USD:", currency.money(1234.56, "USD"));
+console.log("Sub-cent price:", currency.usd(0.00001234));
 console.log("Percentage:", percentage(12.5));
 console.log("With commas:", withCommas(1234567.89, 2));
 console.log("Compact:", compact(1234567));

@@ -1,10 +1,3 @@
-// USD formatting — deliberately dataset-free. Printing dollars needs no
-// symbol lookup and no crypto classification, so this module must never
-// import ./classify.ts: it is the module a client bundle pulls to render a
-// price, and the 133KB ticker dataset has no business riding along.
-// getOptimalDecimals (./decimals.ts) delegates its USD/stables case to
-// usdDecimals, so the policy has exactly one home.
-
 import { NO_DATA, type Numberish, sigDecimals } from "../format.js";
 
 /** The USD decimals policy: 2 for dollars, more as the value shrinks, significant-digit floor below a cent. */

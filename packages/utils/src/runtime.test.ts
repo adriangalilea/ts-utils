@@ -34,7 +34,7 @@ console.log("\n=== Universal Utilities (work everywhere) ===\n");
 // These work in any environment
 log.success("Log works everywhere");
 console.log("Format USD:", currency.usd(1234.56));
-console.log("Format BTC:", currency.btc(0.001));
+console.log("Format EUR:", currency.money(123.45, "EUR"));
 
 console.log("\n=== Platform-Specific Utilities ===\n");
 

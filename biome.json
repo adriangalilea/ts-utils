@@ -9,8 +9,7 @@
 		"includes": [
 			"**",
 			"!**/dist",
-			"!packages/utils/src/universal/url/tidy-rules.ts",
-			"!packages/utils/src/universal/currency/crypto-symbols-data.ts"
+			"!packages/utils/src/universal/url/tidy-rules.ts"
 		]
 	},
 	"formatter": {

@@ -94,7 +94,6 @@
 		"test": "node --conditions=adriangalilea-source --import tsx --test 'src/**/*.test.ts'",
 		"test:watch": "node --conditions=adriangalilea-source --import tsx --test --watch 'src/**/*.test.ts'",
 		"verify": "pnpm run typecheck && pnpm run test",
-		"update-crypto": "tsx scripts/update-crypto-list.ts",
 		"update-url-rules": "tsx scripts/update-url-rules.ts",
 		"example": "tsx examples/example.ts",
 		"demo:cli": "tsx examples/cli-demo.ts",

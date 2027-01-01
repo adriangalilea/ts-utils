@@ -1,8 +1,5 @@
 /**
- * Pure number formatting. No currency coupling — money formatting (usd, btc,
- * money(value, code), …) lives in ./currency, which owns the symbol/decimals
- * knowledge; its module split keeps the crypto-symbol dataset out of bundles
- * that only print money.
+ * Number formatting. See ./currency for money and currency symbols.
  *
  * Every formatter accepts `null | undefined` and renders "—" (em dash) — the
  * universal "no data" glyph. Callers pass DB fields and API values straight

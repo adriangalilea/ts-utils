@@ -13,12 +13,7 @@ pnpm add @adriangalilea/utils
 ## Features
 
 - **Logger**: one event stream shared byte for byte with go-utils and py-utils (lines and spans, W3C trace ids), json or human rendering, scoped env-controlled levels
-- **Currency**:
-  - 13,750+ crypto symbols from CoinGecko (auto-updatable)
-  - Alternative ticker support (XBT→BTC, wrapped tokens, etc.)
-  - Optimal decimal calculations
-  - Percentage and basis point utilities
-  - Fiat and stablecoin detection
+- **Currency** formats fiat amounts, preserves custom unit codes and calculates percentages and basis points.
 - **Format**: Number and currency formatting with compact notation
 - **CLI**: ANSI-aware tables/kv/trees + semantic palette, and live output — pinned self-repainting region, spinner, progress bar, with logs flowing above and clean non-TTY degradation
 - **Offensive Programming**: assert, panic, assertNever, must, unwrap (throw `Panic`) + SourcedError for typed boundary failures
@@ -163,27 +158,19 @@ breakdown(events) // { wall_ms: 26800, by: { inference: 18600, input: 4600, wait
 
 ### Currency
 
-Currency utilities with comprehensive crypto support (500+ symbols):
+`money` prefixes amounts with a supported fiat symbol. For any other unit it prints the exact code after the number. Supply the code as you want it displayed. Display precision depends on the amount and currency. Keep the original value for calculations.
 
 ```typescript
-import { currency, isCrypto, isStablecoin, isFiat, getSymbol, getOptimalDecimals } from '@adriangalilea/utils'
+import { currency, isFiat, getSymbol, getOptimalDecimals, money } from '@adriangalilea/utils/currency'
 
-// Check currency types
-isCrypto('BTC')  // true
-isCrypto('XBT')  // true (alternative for BTC)
-isCrypto('WBTC')  // true (wrapped tokens detected)
-isStablecoin('USDT')  // true
-isFiat('USD')  // true
-
-// Get currency symbols
-getSymbol('BTC')  // '₿'
-getSymbol('ETH')  // 'Ξ'
-getSymbol('USD')  // '$'
-
-// Get optimal decimal places based on value
-getOptimalDecimals(0.00001234, 'BTC')  // 10
-getOptimalDecimals(1234.56, 'USD')  // 2
-getOptimalDecimals(0.123, 'ETH')  // 6
+isFiat('EUR')                    // true
+getSymbol('EUR')                 // "€"
+getSymbol('credits')             // "credits"
+getOptimalDecimals(1234, 'JPY')  // 0
+money(-1234.56, 'EUR')           // "-€1,234.56"
+money(1234, 'JPY')               // "¥1,234"
+money(0.25, 'credits')           // "0.25 credits"
+money(null, 'USD')               // "—"
 
 // Percentage calculations
 currency.percentageOf(25, 100)  // 25
@@ -198,13 +185,7 @@ currency.formatBasisPoints(50)  // "50 bps"
 
 ### Format
 
-Pure number formatting — named exports, tree-shakeable, zero currency baggage
-(money formatting lives in the currency module, which owns the symbol/decimals
-knowledge and its crypto-symbol dataset):
-
-Every Intl call pins `en` — SSR apps hydrate identically on server and client
-(no React #418 from a runtime-default locale). Every formatter accepts
-`null | undefined` and renders `"—"`, so DB fields pass straight through.
+Number formatters use a fixed English locale so server and browser output agree. They render `null` and `undefined` as `"—"`.
 
 ```typescript
 import { compact, percentage, fixed, withCommas, bytes, bitsPerSec } from '@adriangalilea/utils/format'
@@ -224,23 +205,15 @@ bitsPerSec(2.5e9)       // "2.5 Gbps"
 percentage(null)        // "—" (every formatter)
 ```
 
-Money lives in `currency`, which is split by dependency weight so the barrel
-tree-shakes at file granularity: the 133KB crypto-symbol dataset is imported
-only by its classify module, so `import { usd } from '…/currency'` ships
-dollars, not 13k tickers.
+Use `usd` for compact dollar amounts or an explicit number of decimal places. `usdIntlOptions` gives charts and animated numbers the same rounding rules.
 
 ```typescript
-import { usd, usdIntlOptions, btc, money } from '@adriangalilea/utils/currency'
+import { usd, usdIntlOptions } from '@adriangalilea/utils/currency'
 
-usd(1234.56)                  // "$1,234.56" (grouped; dataset-free import)
+usd(1234.56)                  // "$1,234.56"
 usd(4.3387e-7)                // "$0.00000043" (sub-cent keeps 2 significant digits)
 usd(0.43387, { decimals: 4 }) // "$0.4339" (policy override)
 usd(60892283, { compact: true }) // "$60.9M" (market-cap scale)
-btc(0.00001234)     // "0.000012340 ₿" (dataset via optimal decimals)
-money(100, 'EUR')   // "€100.00"
-
-// The decimals policy as Intl.NumberFormatOptions — for consumers that format
-// internally (NumberFlow-style animated numbers, chart axes):
 usdIntlOptions(0.43387) // { style: 'currency', currency: 'USD', minimumFractionDigits: 3, ... }
 ```
 

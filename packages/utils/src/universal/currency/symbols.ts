@@ -1,11 +1,5 @@
-// Display symbols for the majors. Tiny and dataset-free — classification of
-// the 13k-ticker long tail lives in ./classify.ts, the ONLY module that
-// imports the crypto-symbol dataset.
-
+/** Fiat prefixes. Use the code where a local symbol would be ambiguous. */
 export const CurrencySymbols = {
-	BTC: "₿",
-	XBT: "₿",
-	ETH: "Ξ",
 	USD: "$",
 	EUR: "€",
 	GBP: "£",
@@ -26,14 +20,25 @@ export const CurrencySymbols = {
 	DKK: "kr",
 	PLN: "zł",
 	THB: "฿",
-	USDT: "₮",
-	USDC: "$",
-	DAI: "$",
-	BUSD: "$",
+	BRL: "BRL",
+	MXN: "MXN",
+	ARS: "ARS",
+	CLP: "CLP",
+	COP: "COP",
+	PEN: "PEN",
+	UYU: "UYU",
+	ZAR: "ZAR",
+	NGN: "NGN",
+	KES: "KES",
 } as const;
 
-export type CurrencyCode = keyof typeof CurrencySymbols | string;
+export type CurrencyCode = string;
+
+/** Whether this formatter has a fiat prefix for the exact code supplied. */
+export function isFiat(code: string): code is keyof typeof CurrencySymbols {
+	return Object.hasOwn(CurrencySymbols, code);
+}
 
 export function getSymbol(code: string): string {
-	return CurrencySymbols[code as keyof typeof CurrencySymbols] || code;
+	return isFiat(code) ? CurrencySymbols[code] : code;
 }

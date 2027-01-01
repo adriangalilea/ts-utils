@@ -2,9 +2,8 @@
 /**
  * Vendors the tracking-parameter ruleset from @protontech/tidy-url (Proton's
  * maintained fork of DrKain/tidy-url, MIT) into
- * src/universal/url/tidy-rules.ts. Same pattern as update-crypto-list.ts:
- * dataset knowledge is community-maintained upstream, so a snapshot is
- * vendored instead of taking a runtime dep.
+ * src/universal/url/tidy-rules.ts. The snapshot keeps the upstream rules
+ * available without a runtime dependency.
  *
  * Only the param-stripping fields are carried over (name, match, match_href,
  * rules, allow, exclude). Upstream's redirect-unwrapping, AMP, and base64-
